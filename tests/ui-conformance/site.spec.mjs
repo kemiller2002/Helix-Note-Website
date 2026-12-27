@@ -23,7 +23,7 @@ const DESKTOP_NAV_MIN_WIDTH = 1024; // styles.css @media (max-width: 63.99em) re
 const WIDTHS = [...CONTRACT_WIDTHS, 375, 901, DESKTOP_NAV_MIN_WIDTH];
 
 const DESTINATIONS = Object.freeze({
-  "#top": /^Turn messy timelines/,
+  "#top": /^Keep a dated record of a complex case/,
   "#features": "Platform features",
   "#use-cases": "Who HelixNote is for",
   "#how": "How it works",
@@ -147,6 +147,59 @@ for (const width of WIDTHS) {
   });
 }
 
+// What the page may and must say, checked against every word on it, including
+// closed answers and hidden tab panels. A feature is listed only if a person
+// can reach it from a product screen.
+const REQUIRED_CLAIMS = Object.freeze([
+  ["hero says AI drafts the report", "#top", /report drafted by AI/],
+  ["features name AI and OpenAI", "#features", /AI-drafted report.*OpenAI/],
+  ["steps name AI and OpenAI", "#how", /OpenAI’s service drafts/],
+  ["health tab says reports are AI drafts", "#panel-med", /Reports are drafted by AI and can be wrong/],
+  ["privacy says who processes the data", "#privacy", /drafted by AI.*OpenAI’s service processes/],
+  ["privacy lists what is sent", "#privacy", /symptoms, medications and lab results recorded under that health topic, the notes you type for the report, and who the report is for/],
+  ["privacy says when it is sent", "#privacy", /when you ask for a report/],
+  ["drafts can be wrong and need a clinician", "#features", /drafts can be wrong.*with a clinician/],
+  ["answers say drafts need a clinician", "#faq", /drafts can be wrong.*with a clinician/],
+  ["missing allergies are disclosed", "#faq", /Allergies .* are not added/],
+  ["no assurance claim is made", "#privacy", /makes no encryption, HIPAA, certification, data retention or AI training claim/]
+]);
+
+const UNSUPPORTED_CLAIMS = Object.freeze([
+  ["PDF downloads or versions", /\bPDFs?\b|detailed (report|version)/i],
+  ["file attachments", /\battach|documents with the record|files kept with/i],
+  ["sharing with another account", /another account access|access level|be revoked|share intentionally|shareable/i],
+  ["a promise of better decisions", /clear decisions|decide sooner|understand faster/i],
+  ["no interpretation or recommendations", /does not diagnose|no diagnosis|no test or treatment/i],
+  ["corrections to lab results", /corrections kept on the record/i],
+  ["changes in the timeline", /added or changed|versions of an entry|entry changed|change history/i],
+  ["value corrections to a medication", /correct (one|any|a) value|fix a symptom, medication/i],
+  ["a reason shown beside a corrected value", /reason stays? beside|and the reason stay/i]
+]);
+
+const pageText = (page, selector) => page.locator(selector).evaluate(node => node.textContent.replace(/\s+/g, " ").trim());
+
+test.describe("claims match the product", () => {
+  for (const [claim, selector, pattern] of REQUIRED_CLAIMS) {
+    test(`says: ${claim}`, async ({ page }) => {
+      await open(page, 1280);
+      expect(await pageText(page, selector)).toMatch(pattern);
+    });
+  }
+
+  for (const [claim, pattern] of UNSUPPORTED_CLAIMS) {
+    test(`does not claim: ${claim}`, async ({ page }) => {
+      await open(page, 1280);
+      const description = await page.locator('meta[name="description"]').getAttribute("content");
+      expect(`${description} ${await pageText(page, "body")}`).not.toMatch(pattern);
+    });
+  }
+
+  test("the page description says the report is drafted by AI", async ({ page }) => {
+    await open(page, 1280);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /drafted by AI/);
+  });
+});
+
 test.describe("whole-page actions", () => {
   test("ULI-A02/A08: skip link moves focus to the main content", async ({ page }) => {
     await open(page, 1280);
@@ -208,9 +261,11 @@ test.describe("whole-page actions", () => {
     await open(page, 390);
     const faq = page.locator("#faq");
     const answers = [
-      ["Is HelixNote only for medical cases?", /The core value is structured/],
-      ["What does “AMA-style citations” mean here?", /numbered references/],
-      ["Can I export something I can hand to a specialist?", /clean, printable briefs/],
+      ["Is HelixNote only for medical cases?", /Every screen today is built for health records/],
+      ["Does HelixNote use AI?", /Reports are drafted by AI.*OpenAI/],
+      ["What is sent to OpenAI?", /symptoms, medications and lab results recorded under that health topic/],
+      ["Can I rely on what a report says?", /drafts can be wrong/],
+      ["Can I give a report to a specialist?", /one AI-drafted report to print/],
       ["How do I get access?", /demo \/ early access/]
     ];
     for (const [question, answer] of answers) {

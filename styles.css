@@ -72,6 +72,8 @@ main:focus{ outline:none; }
   white-space:nowrap;
 }
 .site-nav a:hover{ color:var(--text); background: rgba(255,255,255,.06); }
+/* The nav link colour is muted; the filled button needs full white to reach 4.5:1 on its gradient. */
+.site-nav a.btn-primary{ color:#fff; }
 
 .nav-toggle{
   display:none;
