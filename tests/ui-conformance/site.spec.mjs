@@ -170,7 +170,10 @@ const UNSUPPORTED_CLAIMS = Object.freeze([
   ["sharing with another account", /another account access|access level|be revoked|share intentionally|shareable/i],
   ["a promise of better decisions", /clear decisions|decide sooner|understand faster/i],
   ["no interpretation or recommendations", /does not diagnose|no diagnosis|no test or treatment/i],
-  ["corrections to lab results", /corrections kept on the record/i]
+  ["corrections to lab results", /corrections kept on the record/i],
+  ["changes in the timeline", /added or changed|versions of an entry|entry changed|change history/i],
+  ["value corrections to a medication", /correct (one|any|a) value|fix a symptom, medication/i],
+  ["a reason shown beside a corrected value", /reason stays? beside|and the reason stay/i]
 ]);
 
 const pageText = (page, selector) => page.locator(selector).evaluate(node => node.textContent.replace(/\s+/g, " ").trim());
