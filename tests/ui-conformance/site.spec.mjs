@@ -209,7 +209,7 @@ test.describe("whole-page actions", () => {
     const faq = page.locator("#faq");
     const answers = [
       ["Is HelixNote only for medical cases?", /The core value is structured/],
-      ["What does “AMA-style citations” mean here?", /numbered references/],
+      ["Does HelixNote diagnose or interpret results?", /does not diagnose/],
       ["Can I export something I can hand to a specialist?", /clean, printable briefs/],
       ["How do I get access?", /demo \/ early access/]
     ];
